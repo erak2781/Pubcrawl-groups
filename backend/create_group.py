@@ -3,6 +3,9 @@ import io
 import random
 import math
 
+
+group_cache = []
+
 def read_csv(csv_text: str, delimiter: str = ',', has_header: bool = True) -> list:
     reader = csv.reader(io.StringIO(csv_text), delimiter=delimiter)
     if has_header:
@@ -37,7 +40,7 @@ def format_dict(name_dict: dict) -> list:
     new_list.sort(key=len, reverse=True)
     split = 0
 
-    while(len(new_list[split]) > 1):
+    while split < len(new_list) and len(new_list[split]) > 1:
         split += 1
     pair_list = new_list[0: split]
     single_list = new_list[split:]
@@ -52,29 +55,22 @@ def usability_check(list: list, used_spaces: int, space: int) -> bool:
 
 
 def create_groups(num_groups, csv_text, name_col, partner_col, has_header, delimiter) -> list:
-    res_list = []
+    res_list = [[] for _ in range(num_groups)]
 
     name_dict = create_dict(read_csv(csv_text, delimiter, has_header), name_col, partner_col)
     pair_list, singel_list = format_dict(name_dict)
-    ppl_per_group = math.floor(len(name_dict)/num_groups)
-    remainder = len(name_dict) % num_groups
 
-    for x in range(num_groups):
-        res_list.append([])
+    random.shuffle(pair_list)
+    for pair in pair_list:
+        min_len = min(len(g) for g in res_list)
+        g = random.choice([i for i in range(num_groups) if len(res_list[i]) == min_len])
+        res_list[g].extend(pair)
 
-    for x in range(len(res_list)):
-        length = ppl_per_group
-        if remainder > 0:
-            length += 1
-            remainder -= 1
-        while ((pair_list or singel_list) and len(res_list[x]) < length):
-            if pair_list and usability_check(pair_list[0], len(res_list[x]), length):
-                res_list[x].append(pair_list[0][0])
-                res_list[x].append(pair_list[0][1])
-                del pair_list[0]
-            elif singel_list:
-                chosen = random.randint(0, len(singel_list) - 1)
-                res_list[x].append(singel_list[chosen][0])
-                del singel_list[chosen]
-    
+    while singel_list:
+        min_len = min(len(g) for g in res_list)
+        g = random.choice([i for i in range(num_groups) if len(res_list[i]) == min_len])
+        chosen = random.randint(0, len(singel_list) - 1)
+        res_list[g].append(singel_list[chosen][0])
+        del singel_list[chosen]
+
     return res_list

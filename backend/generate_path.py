@@ -76,13 +76,7 @@ def get_ors_walking_distances(pubs: list):
     )
     dist_dict = {k: distances_m[v] for v, k in enumerate(pubs)}
     index_translate = {k: v for v, k in enumerate(pubs)}
-    # print("Distances:")
-    # print(df_dist , '\n')
-
-    # print("Time:")
-    # print(df_sec)
-
-    # print(f'\n{dist_dict}')
+    
     return dist_dict, index_translate
 
 
@@ -93,16 +87,15 @@ def closest_avg(lst: list, K: float):
 
 def generate_paths(lst: list):
     ret_paths = [lst]
-    for x in range(len(lst) - 2):
+    for _ in range(max(0, len(lst) - 3)):
         new_path = ret_paths[-1].copy()
-        new_last = new_path[1]
-        new_path.remove(new_last)
-        new_path.append(new_last)
+        first_stop = new_path.pop(1)
+        new_path.insert(-1, first_stop)
         ret_paths.append(new_path)
 
     return ret_paths
 
-def calculate_shortest_path(pubs: dict, translation: dict, start: str):
+def calculate_shortest_path(pubs: dict, translation: dict, start: str, end: str):
     path = [start]
 
     unvisited = set(pubs.keys())
@@ -121,6 +114,8 @@ def calculate_shortest_path(pubs: dict, translation: dict, start: str):
         path.append(choise)
         unvisited.remove(choise)
         current = choise
+
+    path.append(end)
 
     paths = generate_paths(path)
     
