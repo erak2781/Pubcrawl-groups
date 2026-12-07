@@ -16,6 +16,11 @@ from .generate_xlxs import (
 app = Flask(__name__)
 CORS(app)
 
+@app.route('/', methods=['GET'])
+@app.route('/api/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok'}), 200
+
 @app.route('/api/generate-groups', methods=['POST'])
 def generate_groups():
     if 'file' not in request.files:
