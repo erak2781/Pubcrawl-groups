@@ -796,9 +796,26 @@ export default function App() {
         <div className="topbar-inner">
           <div className="brand">
             <div className="emblem" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 17c2-6 7-10 14-11-1 7-5 12-11 14-1.2.4-2.4.1-3-.7-.7-.7-.4-1.6 0-2.3Z" />
-                <path d="M9 15c1.5-2 3.8-3.8 6.5-5" />
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="hdrPintBg" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#587D62" />
+                    <stop offset="100%" stopColor="#3C5944" />
+                  </linearGradient>
+                  <linearGradient id="hdrPintBeer" x1="18" y1="24" x2="40" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#F2B949" />
+                    <stop offset="100%" stopColor="#C97C24" />
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#hdrPintBg)" />
+                <path d="M42 29.5H47.5C50.5 29.5 52.5 31.8 52.5 35V41C52.5 44.2 50.5 46.5 47.5 46.5H42" stroke="#24201C" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M42 29.5H47.5C50.5 29.5 52.5 31.8 52.5 35V41C52.5 44.2 50.5 46.5 47.5 46.5H42" stroke="#F8F2E6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M16.5 24.5H42.5L40.5 50.2C40.3 52.6 38.3 54.5 35.8 54.5H23.2C20.7 54.5 18.7 52.6 18.5 50.2L16.5 24.5Z" fill="url(#hdrPintBeer)" stroke="#24201C" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M22.5 31L23.5 48.5" stroke="#FFF4D6" strokeWidth="2.8" strokeLinecap="round" opacity="0.72" />
+                <circle cx="33.5" cy="45.5" r="2.1" fill="#FFF3D1" opacity="0.85" />
+                <circle cx="30" cy="38.5" r="1.5" fill="#FFF3D1" opacity="0.8" />
+                <circle cx="35.5" cy="35" r="1.2" fill="#FFF3D1" opacity="0.75" />
+                <path d="M15.5 25.5C13 25 12 22.4 13.5 20.2C14.7 18.4 17 17.8 18.8 18.4C19.6 14.5 23.2 12 27.2 12.6C29.4 11.2 32.8 11.4 34.8 13.4C37.8 12.6 41 14.5 41.8 17.6C44.5 17.8 46.5 20.2 46 22.8C45.6 25 43.8 26.2 41.6 26.2H39.2V31C39.2 32.4 38.1 33.5 36.7 33.5C35.3 33.5 34.2 32.4 34.2 31V26.2H18.5C17.2 26.2 16.3 25.9 15.5 25.5Z" fill="#FCF8EF" stroke="#24201C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div className="brand-text">

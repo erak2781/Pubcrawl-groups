@@ -223,15 +223,18 @@
 }
 
 .emblem {
-  width: 40px;
-  height: 40px;
-  border-radius: 44% 56% 50% 50% / 52% 44% 56% 48%;
-  background: linear-gradient(145deg, var(--j-moss), color-mix(in srgb, var(--j-moss) 78%, #1d2b21));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 6px 14px -6px rgba(50, 76, 58, 0.48);
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  color: #FCF9F4;
   flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(50, 76, 58, 0.28));
+}
+
+.emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .brand-text {
