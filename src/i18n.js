@@ -89,6 +89,12 @@ export const TRANSLATIONS = {
     warnTime: 'Time window is too tight for the selected stops and walk time.',
     generateCta: 'Generate groups & routes',
     generatingCta: 'Generating…',
+    wakingCta: 'Waking server…',
+    serverOfflineCta: 'Server unreachable',
+    serverStatusReady: 'Server ready',
+    serverStatusWaking: 'Waking server…',
+    serverStatusOffline: 'Server offline',
+    retryWake: 'Retry',
     backendAddress: 'Backend address',
 
     // Validation & Errors
@@ -247,6 +253,12 @@ export const TRANSLATIONS = {
     warnTime: 'Tidsfönstret är för kort för valt antal stopp och gångtid.',
     generateCta: 'Skapa grupper & rundor',
     generatingCta: 'Skapar…',
+    wakingCta: 'Väcker servern…',
+    serverOfflineCta: 'Servern kan inte nås',
+    serverStatusReady: 'Servern redo',
+    serverStatusWaking: 'Väcker servern…',
+    serverStatusOffline: 'Servern offline',
+    retryWake: 'Försök igen',
     backendAddress: 'Serveradress',
 
     // Validation & Errors

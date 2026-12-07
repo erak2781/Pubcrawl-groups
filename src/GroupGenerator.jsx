@@ -373,6 +373,8 @@ export default function App() {
   const [copiedMode, setCopiedMode] = useState('')
   const [exportStatus, setExportStatus] = useState('')
   const [api, setApi] = useState('https://pubcrawl-groups.onrender.com')
+  const [serverState, setServerState] = useState('waking') // 'waking' | 'ready' | 'offline'
+  const [wakeNonce, setWakeNonce] = useState(0)
 
   const fileInput = useRef(null)
   const pathCache = useRef(new Map())
@@ -429,6 +431,52 @@ export default function App() {
       // ignore storage errors
     }
   }, [lang, t])
+
+  // Auto-wake backend on page open and whenever Backend address changes
+  useEffect(() => {
+    const base = api.trim().replace(/\/$/, '')
+    if (!base) return
+
+    let cancelled = false
+    let activeController = null
+
+    async function wakeServer() {
+      const maxAttempts = 10
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        if (cancelled) return
+        activeController = new AbortController()
+        try {
+          const res = await fetch(base + '/api/health', {
+            method: 'GET',
+            signal: activeController.signal,
+            cache: 'no-store',
+          })
+          if (res.ok) {
+            if (!cancelled) setServerState('ready')
+            return
+          }
+        } catch {
+          if (cancelled) return
+        }
+
+        // Wait briefly before retrying while Render finishes cold-starting
+        if (attempt < maxAttempts - 1) {
+          await new Promise(resolve => setTimeout(resolve, 3500))
+        }
+      }
+      if (!cancelled) setServerState('offline')
+    }
+
+    const timer = setTimeout(wakeServer, wakeNonce === 0 ? 0 : 150)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      activeController?.abort()
+    }
+  }, [api, wakeNonce])
+
+  const liveServerState = !api.trim() ? 'offline' : serverState
 
   // Stop the browser opening a file dropped outside the zone
   useEffect(() => {
@@ -531,6 +579,7 @@ export default function App() {
   }
 
   async function generate() {
+    if (liveServerState !== 'ready') return
     if (!file) { setMsg(t.errNoFile); return }
     if (!n || n < 1) { setMsg(t.errMinGroups); return }
     if (nameCol === partnerCol) { setMsg(t.errSameCols); return }
@@ -1294,7 +1343,7 @@ export default function App() {
               <div className="cta-block">
                 <button
                   className="primary-cta"
-                  disabled={!file || busy || poolTooSmall || timeTooTight}
+                  disabled={!file || busy || poolTooSmall || timeTooTight || liveServerState !== 'ready'}
                   onClick={generate}
                 >
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1302,7 +1351,15 @@ export default function App() {
                     <circle cx="18" cy="6" r="2.5" />
                     <path d="M8.5 18H13a3 3 0 0 0 3-3V8.5" />
                   </svg>
-                  <span>{busy ? t.generatingCta : t.generateCta}</span>
+                  <span>
+                    {liveServerState === 'waking'
+                      ? t.wakingCta
+                      : liveServerState === 'offline'
+                        ? t.serverOfflineCta
+                        : busy
+                          ? t.generatingCta
+                          : t.generateCta}
+                  </span>
                 </button>
 
                 {msg && (
@@ -1311,15 +1368,43 @@ export default function App() {
 
                 <details className="backend-details">
                   <summary>
-                    <span className="backend-dot" aria-hidden="true" />
-                    {t.backendAddress}
+                    <span className="backend-summary-left">
+                      <span className={`backend-dot ${liveServerState}`} aria-hidden="true" />
+                      <span>{t.backendAddress}</span>
+                    </span>
+                    <span className="backend-summary-right">
+                      <span className={`backend-status-text ${liveServerState}`}>
+                        {liveServerState === 'ready'
+                          ? t.serverStatusReady
+                          : liveServerState === 'waking'
+                            ? t.serverStatusWaking
+                            : t.serverStatusOffline}
+                      </span>
+                      {liveServerState === 'offline' && (
+                        <button
+                          type="button"
+                          className="retry-btn"
+                          onClick={e => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            setServerState('waking')
+                            setWakeNonce(v => v + 1)
+                          }}
+                        >
+                          {t.retryWake}
+                        </button>
+                      )}
+                    </span>
                   </summary>
                   <input
                     type="text"
                     className="j-input"
                     value={api}
                     aria-label={t.backendAddress}
-                    onChange={e => setApi(e.target.value)}
+                    onChange={e => {
+                      setApi(e.target.value)
+                      setServerState('waking')
+                    }}
                   />
                 </details>
               </div>
@@ -1350,7 +1435,7 @@ export default function App() {
                       </p>
                     </div>
                     <div className="actions">
-                      <button type="button" className="btn-secondary" onClick={generate} disabled={busy}>
+                      <button type="button" className="btn-secondary" onClick={generate} disabled={busy || liveServerState !== 'ready'}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M16 3h5v5" />
                           <path d="M4 20L21 3" />
@@ -1488,7 +1573,7 @@ export default function App() {
                     <button type="button" className="btn-secondary" onClick={() => setActiveTab('overview')}>
                       {t.editSettings}
                     </button>
-                    <button type="button" className="btn-secondary" onClick={generate} disabled={busy}>
+                    <button type="button" className="btn-secondary" onClick={generate} disabled={busy || liveServerState !== 'ready'}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M16 3h5v5" />
                         <path d="M4 20L21 3" />
