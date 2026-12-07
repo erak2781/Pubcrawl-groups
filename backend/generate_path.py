@@ -28,7 +28,10 @@ uppsala_nations_coordinates = {
 }
 
 def get_ors_walking_distances(pubs: list):
-    client = openrouteservice.Client(key=API_KEY)
+    client = openrouteservice.Client(
+        key=API_KEY,
+        base_url="https://api.heigit.org/openrouteservice",
+    )
     
     coordinates = [
         (lon, lat) for lat, lon in [uppsala_nations_coordinates[name][1] for name in pubs]
