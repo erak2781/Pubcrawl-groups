@@ -1,4 +1,4 @@
-import openrouteservice
+import requests
 import pandas as pd
 import numpy as np
 import os
@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 API_KEY = os.environ.get('ORS_API_KEY')
+ORS_MATRIX_URL = "https://api.heigit.org/openrouteservice/v2/matrix/foot-walking"
+
+
+class ORSError(Exception):
+    """Raised when the OpenRouteService Matrix API returns an error."""
 
 
 
@@ -28,21 +33,37 @@ uppsala_nations_coordinates = {
 }
 
 def get_ors_walking_distances(pubs: list):
-    client = openrouteservice.Client(
-        key=API_KEY,
-        base_url="https://api.heigit.org/openrouteservice",
-    )
-    
+    api_key = API_KEY or os.environ.get('ORS_API_KEY')
+    if not api_key:
+        raise ORSError("ORS_API_KEY is not set")
+
     coordinates = [
-        (lon, lat) for lat, lon in [uppsala_nations_coordinates[name][1] for name in pubs]
+        [lon, lat] for lat, lon in [uppsala_nations_coordinates[name][1] for name in pubs]
     ]
 
-    response = client.distance_matrix(
-    locations=coordinates,
-    profile="foot-walking",  # Profile for walking directions
-    metrics=["distance", "duration"],  # Requests both meters and seconds
-    units="m",  # 'm' for meters, 'km' for kilometers
+    res = requests.post(
+        ORS_MATRIX_URL,
+        json={
+            "locations": coordinates,
+            "metrics": ["distance", "duration"],
+            "units": "m",
+        },
+        headers={
+            "Authorization": api_key,
+            "Content-Type": "application/json; charset=utf-8",
+            "Accept": "application/json",
+        },
+        timeout=30,
     )
+
+    if not res.ok:
+        detail = res.text.strip()[:200]
+        raise ORSError(f"{res.status_code} from {ORS_MATRIX_URL}: {detail}")
+
+    try:
+        response = res.json()
+    except ValueError as exc:
+        raise ORSError(f"Invalid JSON from {ORS_MATRIX_URL}: {res.text.strip()[:200]}") from exc
 
     distances_m = response["distances"]
     sec = response["durations"]

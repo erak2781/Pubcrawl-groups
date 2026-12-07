@@ -1,8 +1,9 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-import openrouteservice
+import requests
 from .create_group import create_groups
 from .generate_path import (
+    ORSError,
     calculate_shortest_path,
     uppsala_nations_coordinates,
     get_ors_walking_distances,
@@ -65,7 +66,7 @@ def generate_path():
             'paths' : paths,
             'total_stops' : len(paths[0])
         }), 200
-    except openrouteservice.exceptions.ApiError as e:
+    except (ORSError, requests.RequestException) as e:
         return jsonify({'error': f'OpenRouteService API error: {str(e)}'}), 502
     except Exception as e:
         return jsonify({'error': str(e)}), 500
