@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './GroupGenerator.css'
 import { downloadSlideImage } from './exportSlideImage'
 import { getInitialLang, TRANSLATIONS } from './i18n'
@@ -378,6 +378,12 @@ export default function App() {
 
   const fileInput = useRef(null)
   const pathCache = useRef(new Map())
+  const tabTrackRef = useRef(null)
+  const tabThumbRef = useRef(null)
+  const tabReadyRef = useRef(false)
+  const langTrackRef = useRef(null)
+  const langThumbRef = useRef(null)
+  const langReadyRef = useRef(false)
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en
   const labels = useMemo(() => labelsFor(rows, hasHeader, t.colFallback), [rows, hasHeader, t])
@@ -477,6 +483,38 @@ export default function App() {
   }, [api, wakeNonce])
 
   const liveServerState = !api.trim() ? 'offline' : serverState
+
+  // Position gliding segmented thumbs (no initial jump; smooth glide on clicks & resize)
+  useLayoutEffect(() => {
+    function syncThumb(track, thumb, selector, readyRef, animate) {
+      if (!track || !thumb) return
+      const activeBtn = track.querySelector(selector)
+      if (!activeBtn) return
+      const shouldAnimate = animate && readyRef.current
+      if (!shouldAnimate) thumb.classList.add('no-anim')
+      else thumb.classList.remove('no-anim')
+
+      thumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`
+      thumb.style.width = `${activeBtn.offsetWidth}px`
+
+      if (!shouldAnimate) {
+        void thumb.offsetWidth
+        thumb.classList.remove('no-anim')
+        readyRef.current = true
+      }
+    }
+
+    syncThumb(tabTrackRef.current, tabThumbRef.current, '.seg-btn.active', tabReadyRef, true)
+    syncThumb(langTrackRef.current, langThumbRef.current, '.lang-btn.active', langReadyRef, true)
+
+    const onResize = () => {
+      syncThumb(tabTrackRef.current, tabThumbRef.current, '.seg-btn.active', tabReadyRef, false)
+      syncThumb(langTrackRef.current, langThumbRef.current, '.lang-btn.active', langReadyRef, false)
+    }
+
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [activeTab, lang, groups.length])
 
   // Stop the browser opening a file dropped outside the zone
   useEffect(() => {
@@ -773,7 +811,8 @@ export default function App() {
           </div>
 
           {/* HIG Segmented Control: Overview | Groups | Routes */}
-          <nav className="segmented" role="tablist" aria-label={t.workspaceViewsAria}>
+          <nav ref={tabTrackRef} className="segmented" role="tablist" aria-label={t.workspaceViewsAria}>
+            <span ref={tabThumbRef} className="glide-thumb no-anim" aria-hidden="true" />
             <button
               type="button"
               role="tab"
@@ -835,7 +874,8 @@ export default function App() {
               <span>{startTime} – {endTime}</span>
             </div>
 
-            <div className="lang-switch" role="group" aria-label={t.languageToggleAria}>
+            <div ref={langTrackRef} className="lang-switch" role="group" aria-label={t.languageToggleAria}>
+              <span ref={langThumbRef} className="glide-thumb no-anim" aria-hidden="true" />
               <button
                 type="button"
                 className={lang === 'sv' ? 'lang-btn active' : 'lang-btn'}
